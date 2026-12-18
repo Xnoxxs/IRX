@@ -20,7 +20,7 @@ auth.users 1─1 users 1─0..1 suppliers 1─* parts *─1 categories
 | `categories` | 11 part categories | unique slug |
 | `parts` | Listings | `numeric(12,2)` price ≥ 0; `quantity_total ≥ quantity_reserved ≥ 0`; generated `quantity_available`, `reference_norm`; status ∈ draft/published/archived; condition ∈ new/unused_surplus/used/refurbished |
 | `part_images` | Uploaded photos | unique storage path; cascade with part |
-| `availability_requests` | Buyer requests and exchanges | quantity > 0; status check; snapshots of name, reference, brand, condition, unit price, pickup city; generated subtotal; partial UNIQUE (buyer, part) while pending/accepted; completed ⇒ both confirmations |
+| `availability_requests` | Buyer requests and exchanges | quantity > 0; status check; snapshots of name, reference, brand, condition, unit price, pickup city; generated subtotal; partial UNIQUE (buyer, part) while pending/accepted/confirmed; `paid_at` + `payment_reference` (demo payment); completed ⇒ supplier handover confirmation and payment (or legacy buyer confirmation) |
 | `request_events` | Status history / audit | event & role checks |
 
 Indexes cover supplier, category, status+recency, price, distance, availability, normalised reference, and request lookups by buyer, supplier and part.
@@ -64,10 +64,11 @@ RLS is enabled on every table; table privileges are revoked and re-granted per c
 
 | Function | Who | Validation |
 |---|---|---|
-| `create_availability_request(part, qty, pickup_date, reference_confirmation, note)` | signed-in user | listing published; not own listing; 1 ≤ qty ≤ available; pickup tomorrow…+30 days (Madrid); normalised reference must equal the listing's; one open request per buyer+listing; snapshots stored |
+| `create_availability_request(part, qty, pickup_date, reference_confirmation, note)` | signed-in user | listing published; not own listing; 1 ≤ qty ≤ available; pickup tomorrow…+30 days (Madrid); optional reference re-check: if the buyer typed a reference, its normalised form must equal the listing's (`reference_confirmed_at` set), otherwise it is skipped (null); one open request per buyer+listing; snapshots stored |
 | `withdraw_availability_request(id)` | buyer | pending/accepted, no handover confirmation yet; releases reservation if accepted |
 | `respond_to_availability_request(id, accept, note)` | owning supplier | accept only from pending, locks the part row `FOR UPDATE`, rejects if unreserved stock < qty, then reserves; decline from pending/accepted (releases) |
-| `confirm_exchange(id)` | buyer or owning supplier | accepted only; each party once; second confirmation completes atomically and deducts qty from `quantity_total` and `quantity_reserved` |
+| `pay_for_request(id)` | buyer of the request | accepted only; **simulated payment** (no provider, nothing charged); sets `paid_at`, a `DEMO-…` reference and status `confirmed` |
+| `confirm_exchange(id)` | owning supplier only | confirmed (paid) only; completes atomically and deducts qty from `quantity_total` and `quantity_reserved`; buyers get `IRX_FORBIDDEN` |
 | `supplier_dashboard_stats()` | supplier | metrics from live rows |
 
 Errors are raised as `IRX_<CODE>: message`; the app maps them to readable text. All functions use `SECURITY DEFINER`
@@ -111,3 +112,13 @@ real sign-ups.
 
 `supabase/tests/local_stub.sql` provides minimal stand-ins for Supabase's `auth`/`storage` schemas and roles so the
 migrations, seeds and `supabase/tests/lifecycle_test.sql` can run on plain PostgreSQL. See TESTING.md.
+
+## Request lifecycle (since 2026-12-18, migration `20261218000200_demo_payment_step.sql`)
+```
+pending ──supplier approves (reserves units)──▶ accepted   "Approved · awaiting payment"
+accepted ──buyer pays (DEMO, simulated)───────▶ confirmed  "Confirmed · paid"
+confirmed ──supplier confirms handover────────▶ completed  stock deducted
+pending/accepted ──buyer withdraws──▶ withdrawn   (reservation released)
+pending/accepted ──supplier declines──▶ declined  (reservation released)
+```
+Approval (supplier) and confirmation (buyer payment) are separate steps. After payment the request can no longer be withdrawn or declined. Only the supplier confirms the handover. Rows completed under the earlier two-confirmation flow remain valid.

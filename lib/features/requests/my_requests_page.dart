@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_scope.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/app_error.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/widgets/common.dart';
 import '../../data/models/models.dart';
 import 'request_card.dart';
@@ -55,22 +56,22 @@ class _MyRequestsPageState extends State<MyRequestsPage> {
   List<Widget> _actions(AvailabilityRequest r) {
     final repo = context.services.requests;
     return [
-      if (r.status == RequestStatus.accepted && r.buyerConfirmedAt == null)
+      if (r.status == RequestStatus.accepted)
         FilledButton.icon(
           onPressed: () async {
             final ok = await confirmDialog(
               context,
-              title: 'Confirm you collected the parts?',
-              message: 'Confirm only after you have physically received ${r.quantity} × ${r.reference}. '
-                  'The exchange completes when the supplier also confirms.',
-              confirmLabel: 'I received the parts',
+              title: 'Pay ${formatEuro(r.subtotal)} (demo)?',
+              message: 'This is a simulated payment for demonstration only: no money is charged and no card is needed. '
+                  'After paying, request ${r.displayNumber} is officially confirmed and can no longer be withdrawn.',
+              confirmLabel: 'Pay (demo)',
             );
-            if (ok) await _run(r, () => repo.confirmExchange(r.id), 'Handover confirmed.');
+            if (ok) await _run(r, () => repo.payDemo(r.id), 'Payment simulated. Request ${r.displayNumber} is confirmed.');
           },
-          icon: const Icon(Icons.handshake_outlined, size: 18),
-          label: const Text('Confirm handover'),
+          icon: const Icon(Icons.payments_outlined, size: 18),
+          label: Text('Pay ${formatEuro(r.subtotal)} (demo)'),
         ),
-      if (r.status.isOpen && !r.anyConfirmation)
+      if (r.status.cancellable)
         OutlinedButton(
           onPressed: () async {
             final ok = await confirmDialog(

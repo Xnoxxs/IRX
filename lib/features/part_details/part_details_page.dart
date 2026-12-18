@@ -128,13 +128,13 @@ class _Breadcrumb extends StatelessWidget {
     final style = Theme.of(context).textTheme.bodySmall;
     return Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
       InkWell(onTap: () => context.go('/catalogue'), child: Text('Catalogue', style: style?.copyWith(color: IrxColors.green))),
-      const Icon(Icons.chevron_right, size: 16, color: IrxColors.slate),
+      Icon(Icons.chevron_right, size: 16, color: IrxColors.slate),
       if (part.category != null) ...[
         InkWell(
           onTap: () => context.go('/catalogue?category=${part.category!.slug}'),
           child: Text(part.category!.name, style: style?.copyWith(color: IrxColors.green)),
         ),
-        const Icon(Icons.chevron_right, size: 16, color: IrxColors.slate),
+        Icon(Icons.chevron_right, size: 16, color: IrxColors.slate),
       ],
       Text(part.reference, style: irxMono(size: 12, color: IrxColors.slate)),
     ]);
@@ -296,17 +296,17 @@ class _BuyPanel extends StatelessWidget {
         if (p.quantityReserved > 0) KeyValueRow('Reserved for accepted requests', pluralUnits(p.quantityReserved)),
         KeyValueRow('Pickup', '${p.pickupCity} · ${formatDistance(p.distanceKm)}'),
         if (p.pickupAddress != null) KeyValueRow('Pickup address', p.pickupAddress!),
-        const Divider(),
-        const SizedBox(height: IrxSpace.md),
+        Divider(),
+        SizedBox(height: IrxSpace.md),
         cta,
-        const SizedBox(height: IrxSpace.sm),
+        SizedBox(height: IrxSpace.sm),
         Text(
           'A request asks the supplier to confirm stock. Units are reserved only if the supplier accepts. No payment is taken through IRX.',
           style: t.bodySmall,
           textAlign: TextAlign.center,
         ),
         if (p.supplier != null) ...[
-          const SizedBox(height: IrxSpace.lg),
+          SizedBox(height: IrxSpace.lg),
           const MonoLabel('Supplier'),
           const SizedBox(height: 8),
           Row(children: [
@@ -314,8 +314,8 @@ class _BuyPanel extends StatelessWidget {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: IrxColors.ink, borderRadius: BorderRadius.circular(8)),
-              child: const Icon(Icons.factory_outlined, color: IrxColors.mint, size: 22),
+              decoration: BoxDecoration(color: IrxColors.brandInk, borderRadius: BorderRadius.circular(8)),
+              child: Icon(Icons.factory_outlined, color: IrxColors.mint, size: 22),
             ),
             const SizedBox(width: 10),
             Expanded(

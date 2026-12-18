@@ -13,14 +13,14 @@ class RequestRepository {
     required String partId,
     required int quantity,
     required DateTime pickupDate,
-    required String referenceConfirmation,
+    String? referenceConfirmation,
     String? note,
   }) async {
     final row = await _db.rpc('create_availability_request', params: {
       'p_part_id': partId,
       'p_quantity': quantity,
       'p_pickup_date': toDateOnly(pickupDate),
-      'p_reference_confirmation': referenceConfirmation,
+      'p_reference_confirmation': (referenceConfirmation?.trim().isEmpty ?? true) ? null : referenceConfirmation!.trim(),
       'p_buyer_note': (note?.trim().isEmpty ?? true) ? null : note!.trim(),
     });
     return byIdForBuyer((row as Map<String, dynamic>)['id'] as String);
@@ -50,7 +50,7 @@ class RequestRepository {
         .select(AvailabilityRequest.buyerSelect)
         .eq('buyer_id', uid)
         .eq('part_id', partId)
-        .inFilter('status', ['pending', 'accepted'])
+        .inFilter('status', ['pending', 'accepted', 'confirmed'])
         .maybeSingle();
     return row == null ? null : AvailabilityRequest.fromJson(row);
   }
@@ -71,5 +71,9 @@ class RequestRepository {
         params: {'p_request_id': id, 'p_accept': accept, 'p_note': note},
       );
 
+  /// Simulated payment (demo only): no provider, nothing is charged.
+  Future<void> payDemo(String id) => _db.rpc('pay_for_request', params: {'p_request_id': id});
+
+  /// Supplier only: confirms the physical handover and completes the exchange.
   Future<void> confirmExchange(String id) => _db.rpc('confirm_exchange', params: {'p_request_id': id});
 }

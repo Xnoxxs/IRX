@@ -6,6 +6,7 @@ import '../data/repositories/catalog_repository.dart';
 import '../data/repositories/request_repository.dart';
 import '../data/repositories/supplier_repository.dart';
 import '../features/auth/session_controller.dart';
+import 'theme_controller.dart';
 
 /// Dependency container exposed through the widget tree.
 ///
@@ -14,7 +15,7 @@ import '../features/auth/session_controller.dart';
 /// injected from here. This keeps the dependency surface small and testable
 /// without a third-party state library (see docs/ARCHITECTURE.md).
 class AppServices {
-  AppServices(SupabaseClient db)
+  AppServices(SupabaseClient db, this.theme)
       : catalog = CatalogRepository(db),
         requests = RequestRepository(db),
         accounts = AccountRepository(db),
@@ -26,6 +27,7 @@ class AppServices {
   final AccountRepository accounts;
   final SupplierRepository supplier;
   final SessionController session;
+  final ThemeController theme;
 }
 
 class AppScope extends InheritedWidget {

@@ -331,8 +331,8 @@ class _PartEditorPageState extends State<PartEditorPage> {
           ),
           TextFormField(
             controller: _price,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Unit price excl. VAT', prefixText: '€ '),
+            keyboardType: TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: 'Unit price excl. VAT', prefixText: '€ '),
             validator: (v) {
               final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
               if (n == null || n < 0) return 'Enter a valid price.';
@@ -341,7 +341,7 @@ class _PartEditorPageState extends State<PartEditorPage> {
             },
           ),
         ),
-        const SizedBox(height: IrxSpace.md),
+        SizedBox(height: IrxSpace.md),
         const MonoLabel('Publication'),
         const SizedBox(height: 8),
         SegmentedButton<ListingStatus>(
@@ -401,7 +401,7 @@ class _PartEditorPageState extends State<PartEditorPage> {
                   top: 2,
                   child: IconButton.filled(
                     tooltip: 'Remove photo',
-                    style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: IrxColors.danger, minimumSize: const Size(28, 28)),
+                    style: IconButton.styleFrom(backgroundColor: IrxColors.surface, foregroundColor: IrxColors.danger, minimumSize: const Size(28, 28)),
                     iconSize: 16,
                     onPressed: () => _removeImage(img),
                     icon: const Icon(Icons.delete_outline),

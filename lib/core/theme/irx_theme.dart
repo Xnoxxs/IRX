@@ -4,16 +4,20 @@ import 'package:material_ui/material_ui.dart';
 import 'tokens.dart';
 
 /// Monospace style used for exact technical references and table headings.
-TextStyle irxMono({double size = 13, Color color = IrxColors.ink, FontWeight weight = FontWeight.w500}) =>
-    GoogleFonts.ibmPlexMono(fontSize: size, color: color, fontWeight: weight, letterSpacing: 0.2);
+TextStyle irxMono({double size = 13, Color? color, FontWeight weight = FontWeight.w500}) =>
+    GoogleFonts.ibmPlexMono(fontSize: size, color: color ?? IrxColors.ink, fontWeight: weight, letterSpacing: 0.2);
 
+/// Builds the theme for the palette currently selected in [IrxColors.dark].
 ThemeData buildIrxTheme() {
+  final brightness = IrxColors.dark ? Brightness.dark : Brightness.light;
   final base = ThemeData(
     useMaterial3: true,
+    brightness: brightness,
     colorScheme: ColorScheme.fromSeed(
+      brightness: brightness,
       seedColor: IrxColors.green,
       primary: IrxColors.green,
-      onPrimary: Colors.white,
+      onPrimary: IrxColors.onGreen,
       secondary: IrxColors.mint,
       surface: IrxColors.surface,
       onSurface: IrxColors.ink,
@@ -41,10 +45,10 @@ ThemeData buildIrxTheme() {
       bodySmall: text.bodySmall?.copyWith(fontSize: 13, color: IrxColors.slate),
       labelLarge: text.labelLarge?.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
     ),
-    dividerTheme: const DividerThemeData(color: IrxColors.line, thickness: 1, space: 1),
+    dividerTheme: DividerThemeData(color: IrxColors.line, thickness: 1, space: 1),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: IrxColors.surface,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: border(IrxColors.line),
@@ -52,13 +56,13 @@ ThemeData buildIrxTheme() {
       focusedBorder: border(IrxColors.focus, 2),
       errorBorder: border(IrxColors.danger),
       focusedErrorBorder: border(IrxColors.danger, 2),
-      labelStyle: const TextStyle(color: IrxColors.slate),
-      hintStyle: const TextStyle(color: IrxColors.slate),
+      labelStyle: TextStyle(color: IrxColors.slate),
+      hintStyle: TextStyle(color: IrxColors.slate),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: IrxColors.green,
-        foregroundColor: Colors.white,
+        foregroundColor: IrxColors.onGreen,
         disabledBackgroundColor: IrxColors.line,
         minimumSize: const Size(0, 48),
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -71,7 +75,7 @@ ThemeData buildIrxTheme() {
         foregroundColor: IrxColors.ink,
         minimumSize: const Size(0, 44),
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        side: const BorderSide(color: IrxColors.line),
+        side: BorderSide(color: IrxColors.line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(IrxRadius.control)),
         textStyle: GoogleFonts.inter(fontSize: 14, fontWeight: FontWeight.w600),
       ),
@@ -83,21 +87,21 @@ ThemeData buildIrxTheme() {
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
-      side: const BorderSide(color: IrxColors.line),
-      backgroundColor: Colors.white,
+      side: BorderSide(color: IrxColors.line),
+      backgroundColor: IrxColors.surface,
       selectedColor: IrxColors.greenTint,
       labelStyle: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w500, color: IrxColors.ink),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
     ),
     cardTheme: CardThemeData(
-      color: Colors.white,
+      color: IrxColors.surface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(IrxRadius.surface),
-        side: const BorderSide(color: IrxColors.line),
+        side: BorderSide(color: IrxColors.line),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: IrxColors.ink),
+    snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: IrxColors.brandInk),
   );
 }

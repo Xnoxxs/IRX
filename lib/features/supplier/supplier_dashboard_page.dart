@@ -92,8 +92,8 @@ class _Body extends StatelessWidget {
     final metrics = LayoutBuilder(builder: (context, c) {
       final cols = c.maxWidth > 1000 ? 4 : (c.maxWidth > 560 ? 2 : 1);
       final w = (c.maxWidth - 16 * (cols - 1)) / cols;
-      Widget m(String label, String value, String hint, IconData icon, {Color color = IrxColors.ink, VoidCallback? onTap}) =>
-          SizedBox(width: w, child: _Metric(label: label, value: value, hint: hint, icon: icon, color: color, onTap: onTap));
+      Widget m(String label, String value, String hint, IconData icon, {Color? color, VoidCallback? onTap}) =>
+          SizedBox(width: w, child: _Metric(label: label, value: value, hint: hint, icon: icon, color: color ?? IrxColors.ink, onTap: onTap));
       return Wrap(spacing: 16, runSpacing: 16, children: [
         m('Total listings', '${stats.totalListings}', '${stats.archived} archived (not counted)', Icons.inventory_2_outlined,
             onTap: () => context.go('/supplier/inventory')),
@@ -102,7 +102,7 @@ class _Body extends StatelessWidget {
         m('Out of stock', '${stats.outOfStock}', 'No unreserved units', Icons.remove_shopping_cart_outlined, color: IrxColors.danger),
         m('Pending requests', '${stats.pendingRequests}', 'Awaiting your answer', Icons.move_to_inbox_outlined,
             color: IrxColors.amber, onTap: () => context.go('/supplier/requests')),
-        m('Accepted · in progress', '${stats.acceptedRequests}', 'Units reserved, awaiting handover', Icons.inventory_outlined, color: IrxColors.blue),
+        m('Approved · in progress', '${stats.acceptedRequests + stats.confirmedRequests}', '${stats.acceptedRequests} awaiting payment · ${stats.confirmedRequests} paid, to hand over', Icons.inventory_outlined, color: IrxColors.blue),
         m('Confirmed exchanges', '${stats.completedExchanges}', '${stats.completedThisMonth} this month (North Star)', Icons.handshake_outlined,
             color: IrxColors.green),
         m('Available stock value', formatEuro(stats.inventoryValue), 'Published, unreserved, excl. VAT', Icons.euro),
@@ -180,10 +180,10 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: IrxColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(IrxRadius.surface),
-          side: const BorderSide(color: IrxColors.line),
+          side: BorderSide(color: IrxColors.line),
         ),
         child: InkWell(
           onTap: onTap,
@@ -202,7 +202,7 @@ class _Metric extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(label, style: Theme.of(context).textTheme.bodySmall),
                   Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.15)),
-                  Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: IrxColors.slate)),
+                  Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: IrxColors.slate)),
                 ]),
               ),
             ]),

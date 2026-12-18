@@ -5,7 +5,7 @@
 **IRX — Industrial Resource Exchange.** A B2B marketplace that helps small industrial businesses in Catalonia find,
 verify and obtain surplus spare parts from nearby businesses before buying new.
 Target users: maintenance and procurement managers at 10–49-employee industrial firms (buyers) and industrial
-businesses holding surplus stock (suppliers). North Star: **monthly completed exchanges confirmed by both parties**.
+businesses holding surplus stock (suppliers). North Star: **monthly completed exchanges** (approved by the supplier, paid by the buyer, handover confirmed by the supplier).
 
 HW3 continues HW1 (vision, strategy, metrics) and HW2 (clickable availability-check prototype, Paper designs). Session 1
 describes the final deliverable as a live service with two technical features and a Demo Day pitch. The two technical
@@ -51,7 +51,7 @@ the exchange loop or require evidence that does not exist yet (HW2 decision reco
 
 | Decision | Rationale |
 |---|---|
-| Buyer must **type** the reference; server compares normalised forms | HW2 decision record proposed a work-order reference field with explicit mismatch block; stronger than a checkbox |
+| Reference re-check is **optional** (changed 2026-12-18 after review): the request always targets the selected listing; if the buyer types a reference, the server still blocks a mismatch | Originally mandatory (HW2 decision record). Product owner judged it redundant friction because the exact reference is shown on the listing; kept as an opt-in safety check |
 | Pickup window: tomorrow … +30 days (Europe/Madrid) | HW2 used 7 days; 30 allows planned maintenance while staying bounded |
 | One open request per buyer and listing | Carried from HW2; prevents duplicate demand |
 | Supplier can cancel an accepted reservation before any handover confirmation | Real-world stock loss; releases units and records a decline |
@@ -75,3 +75,6 @@ the exchange loop or require evidence that does not exist yet (HW2 decision reco
 | Session 8: simple rules for identifiers | Normalised reference matching (separators/case only) |
 | Session 10: context → logic → artifact | HW2 decision record → schema/functions → Flutter UI |
 | HW3 brief §§4–18 | README + docs/*, TESTING.md |
+
+## Decision 2026-12-18: demo payment step and supplier-only handover
+Requested by the product owner. The supplier's **approval** reserves the units; the buyer's **payment** officially confirms the request; the **supplier alone** confirms the physical handover, which completes the exchange. Payment is a single "Pay (demo)" button that records a fake `DEMO-…` reference: no payment provider, no card data, nothing charged. A real payment integration is out of scope for the MVP. This replaces the earlier rule that both parties confirm the handover.

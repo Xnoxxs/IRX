@@ -1,25 +1,35 @@
 import 'package:material_ui/material_ui.dart';
 
 /// IRX visual identity, carried over from HW1/HW2 and the Paper designs.
+/// Light values are the original palette; dark values keep the same roles.
 abstract final class IrxColors {
-  static const ink = Color(0xFF101D25);
-  static const inkSoft = Color(0xFF1B2B35);
-  static const mint = Color(0xFFA9DDBB);
-  static const green = Color(0xFF226447);
-  static const greenDark = Color(0xFF1A4E37);
-  static const greenTint = Color(0xFFE8F3EC);
-  static const slate = Color(0xFF536771);
-  static const line = Color(0xFFD6DFE0);
-  static const paper = Color(0xFFF3F6F6);
-  static const surface = Colors.white;
-  static const artBg = Color(0xFFEAF0F1);
-  static const focus = Color(0xFF3885BC);
-  static const danger = Color(0xFFB3261E);
-  static const dangerTint = Color(0xFFFCEDEC);
-  static const amber = Color(0xFF8A5A00);
-  static const amberTint = Color(0xFFFFF4DC);
-  static const blue = Color(0xFF1F5F8B);
-  static const blueTint = Color(0xFFE7F0F7);
+  /// Set by the app before each themed build; selects the dark palette.
+  static bool dark = false;
+
+  /// Text on mint accents; stays dark in both modes.
+  static const onMint = Color(0xFF101D25);
+
+  static Color get ink => dark ? const Color(0xFFE6EDEF) : const Color(0xFF101D25);
+  static Color get inkSoft => dark ? const Color(0xFF22333D) : const Color(0xFF1B2B35);
+  static Color get mint => dark ? const Color(0xFFA9DDBB) : const Color(0xFFA9DDBB);
+  static Color get green => dark ? const Color(0xFF6CC797) : const Color(0xFF226447);
+  static Color get greenDark => dark ? const Color(0xFF8FD6B0) : const Color(0xFF1A4E37);
+  static Color get greenTint => dark ? const Color(0xFF173A2B) : const Color(0xFFE8F3EC);
+  static Color get slate => dark ? const Color(0xFF9AABB3) : const Color(0xFF536771);
+  static Color get line => dark ? const Color(0xFF2A3A44) : const Color(0xFFD6DFE0);
+  static Color get paper => dark ? const Color(0xFF0D171D) : const Color(0xFFF3F6F6);
+  static Color get surface => dark ? const Color(0xFF15222A) : const Color(0xFFFFFFFF);
+  static Color get artBg => dark ? const Color(0xFF1C2C35) : const Color(0xFFEAF0F1);
+  static Color get focus => dark ? const Color(0xFF6AA9DA) : const Color(0xFF3885BC);
+  static Color get danger => dark ? const Color(0xFFF28B82) : const Color(0xFFB3261E);
+  static Color get dangerTint => dark ? const Color(0xFF3A1F1E) : const Color(0xFFFCEDEC);
+  static Color get amber => dark ? const Color(0xFFF2C063) : const Color(0xFF8A5A00);
+  static Color get amberTint => dark ? const Color(0xFF3A2E14) : const Color(0xFFFFF4DC);
+  static Color get blue => dark ? const Color(0xFF8CC3EC) : const Color(0xFF1F5F8B);
+  static Color get blueTint => dark ? const Color(0xFF16293A) : const Color(0xFFE7F0F7);
+  static Color get brandInk => dark ? const Color(0xFF1A2A33) : const Color(0xFF101D25);
+  static Color get brandInkSoft => dark ? const Color(0xFF263842) : const Color(0xFF1B2B35);
+  static Color get onGreen => dark ? const Color(0xFF0D171D) : const Color(0xFFFFFFFF);
 }
 
 abstract final class IrxSpace {

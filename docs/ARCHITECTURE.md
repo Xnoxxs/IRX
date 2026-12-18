@@ -66,3 +66,6 @@ and deep-link configuration for password recovery.
 ## Note on Flutter 3.50 packaging
 
 Flutter 3.50 moved Material into the `material_ui` package; the app imports `package:material_ui/material_ui.dart`.
+
+## Appearance (light / dark)
+`IrxColors` in `core/theme/tokens.dart` exposes each colour role as a getter with a light and a dark value; `IrxColors.dark` selects the palette. `ThemeController` (`app/theme_controller.dart`) stores the choice (system / light / dark) in browser storage via `shared_preferences`; the masthead button cycles it. `IrxApp` sets the palette, rebuilds the theme and re-keys `MaterialApp.router` so every widget repaints. Brand panels (masthead, hero, auth panel) use `brandInk`, which stays dark in both modes; text on mint uses `onMint`, and text on green buttons uses `onGreen`.

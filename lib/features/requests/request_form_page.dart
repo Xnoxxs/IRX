@@ -154,10 +154,6 @@ class _RequestFormPageState extends State<RequestFormPage> {
         key: _form,
         autovalidateMode: _triedSubmit ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (_serverError != null) ...[
-            Notice(text: _serverError!, tone: NoticeTone.error, icon: Icons.error_outline),
-            const SizedBox(height: IrxSpace.md),
-          ],
           Text('1 · Quantity', style: t.titleMedium),
           const SizedBox(height: 8),
           TextFormField(
@@ -198,22 +194,22 @@ class _RequestFormPageState extends State<RequestFormPage> {
               ),
           ]),
           const SizedBox(height: IrxSpace.lg),
-          Text('3 · Verify the exact reference', style: t.titleMedium),
+          Text('3 · Double-check the reference (optional)', style: t.titleMedium),
           const SizedBox(height: 4),
-          Text('Type the reference from your work order. It must match the listing (${p.reference}); spaces and dashes are ignored, suffixes are not.',
+          Text('You are requesting ${p.reference}. If you want, type the reference from the broken part or your repair request to make sure it is the same; spaces and dashes are ignored, suffixes are not. Leave it empty to skip.',
               style: t.bodySmall),
           const SizedBox(height: 8),
           TextFormField(
             controller: _ref,
             style: irxMono(size: 15),
             decoration: InputDecoration(
-              labelText: 'Reference on your work order',
+              labelText: 'Reference to compare (optional)',
               suffixIcon: _ref.text.isEmpty
                   ? null
                   : Icon(refOk ? Icons.check_circle : Icons.cancel, color: refOk ? IrxColors.green : IrxColors.danger),
             ),
             validator: (v) {
-              if ((v ?? '').trim().isEmpty) return 'Enter the reference to confirm the exact part.';
+              if ((v ?? '').trim().isEmpty) return null;
               if (!referencesMatch(v!, p.reference)) {
                 return 'Does not match ${p.reference}. Do not request a different reference as a substitute.';
               }
@@ -231,10 +227,15 @@ class _RequestFormPageState extends State<RequestFormPage> {
             decoration: const InputDecoration(hintText: 'e.g. machine stopped, can collect before 10:00, need certificate of origin'),
           ),
           const SizedBox(height: IrxSpace.md),
+          // Server errors sit right above the button so they are visible where the user clicked.
+          if (_serverError != null) ...[
+            Notice(text: _serverError!, tone: NoticeTone.error, icon: Icons.error_outline),
+            const SizedBox(height: IrxSpace.md),
+          ],
           FilledButton(
             onPressed: _submitting ? null : () => _submit(p),
             child: _submitting
-                ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: IrxColors.onGreen))
                 : const Text('Send availability request'),
           ),
           const SizedBox(height: 8),

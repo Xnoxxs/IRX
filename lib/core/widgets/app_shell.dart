@@ -74,7 +74,7 @@ class _Masthead extends StatelessWidget {
     final w = MediaQuery.sizeOf(context).width;
     final h = w < IrxBreakpoints.mobile ? IrxSpace.md : (w < IrxBreakpoints.tablet ? IrxSpace.lg : IrxSpace.gutter);
     return Material(
-      color: IrxColors.ink,
+      color: IrxColors.brandInk,
       child: Align(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: IrxSpace.maxWidth + h * 2),
@@ -106,6 +106,8 @@ class _Masthead extends StatelessWidget {
                   const Text('Catalonia, ES', style: TextStyle(color: Colors.white, fontSize: 14)),
                   const SizedBox(width: IrxSpace.lg),
                 ],
+                const _ThemeToggle(),
+                const SizedBox(width: IrxSpace.xxs),
                 if (session.isSignedIn)
                   _AccountMenu()
                 else ...[
@@ -120,7 +122,7 @@ class _Masthead extends StatelessWidget {
                       onPressed: () => context.go('/register'),
                       style: FilledButton.styleFrom(
                         backgroundColor: IrxColors.mint,
-                        foregroundColor: IrxColors.ink,
+                        foregroundColor: IrxColors.onMint,
                         minimumSize: const Size(0, 40),
                       ),
                       child: const Text('Create account'),
@@ -132,6 +134,25 @@ class _Masthead extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ThemeToggle extends StatelessWidget {
+  const _ThemeToggle();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.services.theme;
+    final (icon, label) = switch (theme.mode) {
+      ThemeMode.system => (Icons.brightness_auto_outlined, 'Appearance: system'),
+      ThemeMode.light => (Icons.light_mode_outlined, 'Appearance: light'),
+      ThemeMode.dark => (Icons.dark_mode_outlined, 'Appearance: dark'),
+    };
+    return IconButton(
+      tooltip: '$label (click to change)',
+      onPressed: theme.cycle,
+      icon: Icon(icon, color: Colors.white70, size: 20),
     );
   }
 }
@@ -183,8 +204,8 @@ class _AccountMenu extends StatelessWidget {
         PopupMenuItem(
           enabled: false,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(p?.fullName ?? session.user?.email ?? '', style: const TextStyle(fontWeight: FontWeight.w700, color: IrxColors.ink)),
-            Text(p?.companyName ?? session.user?.email ?? '', style: const TextStyle(fontSize: 12, color: IrxColors.slate)),
+            Text(p?.fullName ?? session.user?.email ?? '', style: TextStyle(fontWeight: FontWeight.w700, color: IrxColors.ink)),
+            Text(p?.companyName ?? session.user?.email ?? '', style: TextStyle(fontSize: 12, color: IrxColors.slate)),
           ]),
         ),
         const PopupMenuDivider(),
@@ -198,7 +219,7 @@ class _AccountMenu extends StatelessWidget {
         CircleAvatar(
           radius: 17,
           backgroundColor: IrxColors.mint,
-          child: Text(p?.initials ?? '?', style: const TextStyle(color: IrxColors.ink, fontSize: 13, fontWeight: FontWeight.w700)),
+          child: Text(p?.initials ?? '?', style: TextStyle(color: IrxColors.ink, fontSize: 13, fontWeight: FontWeight.w700)),
         ),
         if (MediaQuery.sizeOf(context).width >= IrxBreakpoints.mobile) ...[
           const SizedBox(width: 8),
@@ -211,7 +232,7 @@ class _AccountMenu extends StatelessWidget {
             const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(color: IrxColors.inkSoft, borderRadius: BorderRadius.circular(4)),
+              decoration: BoxDecoration(color: IrxColors.brandInkSoft, borderRadius: BorderRadius.circular(4)),
               child: Text('SUPPLIER', style: irxMono(size: 11, color: IrxColors.mint)),
             ),
           ],
@@ -231,7 +252,7 @@ class _MobileDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.services.session;
     return Drawer(
-      backgroundColor: IrxColors.ink,
+      backgroundColor: IrxColors.brandInk,
       child: SafeArea(
         child: ListView(padding: const EdgeInsets.all(IrxSpace.md), children: [
           const Padding(padding: EdgeInsets.only(bottom: IrxSpace.lg), child: IrxLogo()),
@@ -277,7 +298,7 @@ class _Footer extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: Container(
           width: double.infinity,
-          decoration: const BoxDecoration(border: Border(top: BorderSide(color: IrxColors.line)), color: Colors.white),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: IrxColors.line)), color: IrxColors.surface),
           padding: const EdgeInsets.symmetric(horizontal: IrxSpace.lg, vertical: IrxSpace.lg),
           child: Center(
             child: ConstrainedBox(

@@ -43,7 +43,7 @@ class RequestCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: IrxColors.surface,
         borderRadius: BorderRadius.circular(IrxRadius.surface),
         border: Border.all(color: highlight ? IrxColors.green : IrxColors.line, width: highlight ? 2 : 1),
       ),
@@ -90,7 +90,7 @@ class RequestCard extends StatelessWidget {
           const SizedBox(height: IrxSpace.sm),
           _Quote(label: 'Supplier note', text: r.supplierNote!),
         ],
-        if (r.status == RequestStatus.accepted) ...[
+        if (r.status == RequestStatus.accepted || r.status == RequestStatus.confirmed) ...[
           const SizedBox(height: IrxSpace.md),
           _HandoverStatus(request: r, viewer: viewer),
         ],
@@ -105,7 +105,7 @@ class RequestCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Padding(padding: EdgeInsets.only(top: 5), child: Icon(Icons.circle, size: 8, color: IrxColors.green)),
+                  Padding(padding: EdgeInsets.only(top: 5), child: Icon(Icons.circle, size: 8, color: IrxColors.green)),
                   const SizedBox(width: 10),
                   Expanded(child: Text(e.note == null ? e.label : '${e.label} — “${e.note}”')),
                   Text(formatDateTime(e.createdAt), style: t.bodySmall),
@@ -181,27 +181,35 @@ class _HandoverStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget line(String who, DateTime? at) => Row(children: [
-          Icon(at == null ? Icons.radio_button_unchecked : Icons.check_circle, size: 18, color: at == null ? IrxColors.slate : IrxColors.green),
-          const SizedBox(width: 8),
-          Expanded(child: Text(at == null ? '$who has not confirmed the handover yet' : '$who confirmed the handover · ${formatDateTime(at)}')),
-        ]);
+    final r = request;
+    final buyer = viewer == RequestViewer.buyer;
+    final paid = r.paidAt != null;
+    Widget step(bool done, String text) => Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(children: [
+            Icon(done ? Icons.check_circle : Icons.radio_button_unchecked, size: 18, color: done ? IrxColors.green : IrxColors.slate),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text)),
+          ]),
+        );
+    final headline = switch ((paid, buyer)) {
+      (false, true) => 'The supplier approved and reserved ${pluralUnits(r.quantity)} for you. Pay to confirm the request.',
+      (false, false) => 'You reserved ${pluralUnits(r.quantity)}. Waiting for the buyer to pay.',
+      (true, true) => 'Paid and confirmed. Collect the parts; the supplier confirms the handover.',
+      (true, false) => 'The buyer has paid. Confirm the handover once the parts are collected.',
+    };
     return Container(
       padding: const EdgeInsets.all(IrxSpace.sm),
-      decoration: BoxDecoration(color: IrxColors.blueTint, borderRadius: BorderRadius.circular(IrxRadius.control)),
+      decoration: BoxDecoration(color: paid ? IrxColors.greenTint : IrxColors.blueTint, borderRadius: BorderRadius.circular(IrxRadius.control)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(
-          viewer == RequestViewer.buyer
-              ? 'The supplier accepted and reserved ${pluralUnits(request.quantity)} for you. Collect them, then confirm the handover.'
-              : 'You reserved ${pluralUnits(request.quantity)}. After the buyer collects, confirm the handover.',
-          style: const TextStyle(color: IrxColors.blue, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 8),
-        line('Buyer', request.buyerConfirmedAt),
-        const SizedBox(height: 4),
-        line('Supplier', request.supplierConfirmedAt),
+        Text(headline, style: TextStyle(color: paid ? IrxColors.green : IrxColors.blue, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
-        const Text('The exchange is completed — and stock deducted — only when both parties confirm.', style: TextStyle(fontSize: 12, color: IrxColors.slate)),
+        step(true, 'Approved by supplier · units reserved${r.respondedAt == null ? '' : ' · ${formatDateTime(r.respondedAt!)}'}'),
+        step(paid, paid ? 'Paid by buyer (demo) · ${formatDateTime(r.paidAt!)}${r.paymentReference == null ? '' : ' · ${r.paymentReference}'}' : 'Payment by buyer'),
+        step(false, 'Handover confirmed by supplier'),
+        const SizedBox(height: 6),
+        Text('Payment is simulated for the demo: no money is charged. Stock is deducted when the supplier confirms the handover.',
+            style: TextStyle(fontSize: 12, color: IrxColors.slate)),
       ]),
     );
   }

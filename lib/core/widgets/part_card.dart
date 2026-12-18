@@ -17,10 +17,10 @@ class PartCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final available = part.quantityAvailable;
     return Material(
-      color: Colors.white,
+      color: IrxColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(IrxRadius.surface),
-        side: const BorderSide(color: IrxColors.line),
+        side: BorderSide(color: IrxColors.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -37,7 +37,7 @@ class PartCard extends StatelessWidget {
                 top: 10,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(color: IrxColors.surface, borderRadius: BorderRadius.circular(4)),
                   child: Text(part.condition.label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
                 ),
               ),
@@ -52,7 +52,7 @@ class PartCard extends StatelessWidget {
               Text(part.brand, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall),
               const SizedBox(height: 10),
               Row(children: [
-                const Icon(Icons.place_outlined, size: 15, color: IrxColors.slate),
+                Icon(Icons.place_outlined, size: 15, color: IrxColors.slate),
                 const SizedBox(width: 3),
                 Expanded(
                   child: Text('${part.pickupCity} · ${formatDistance(part.distanceKm)}',

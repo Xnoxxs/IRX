@@ -39,9 +39,8 @@ GoRouter buildRouter(SessionController session) {
       if (!signedIn && _needsAuth(path)) {
         return '/login?from=${Uri.encodeComponent(state.uri.toString())}';
       }
-      if (signedIn && _authRoutes.contains(path)) {
-        return state.uri.queryParameters['from'] ?? '/';
-      }
+      // After signing in or registering, always land on the marketplace home.
+      if (signedIn && _authRoutes.contains(path)) return '/';
       // Frontend guard only; the database rejects supplier operations for
       // non-suppliers regardless of navigation.
       if (signedIn && path.startsWith('/supplier') && !session.isSupplier) return '/account?denied=supplier';

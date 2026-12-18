@@ -148,7 +148,7 @@ class _InventoryPageState extends State<InventoryPage> {
                 },
               ),
               const SizedBox(height: 8),
-              const Text('Price changes do not affect requests already sent; they keep the agreed price.',
+              Text('Price changes do not affect requests already sent; they keep the agreed price.',
                   style: TextStyle(fontSize: 12, color: IrxColors.slate)),
             ]),
           ),
@@ -231,7 +231,7 @@ class _InventoryPageState extends State<InventoryPage> {
               title: all.isEmpty ? 'No listings yet' : 'No listings match',
               message: all.isEmpty ? 'Add your first surplus part.' : 'Change the search or filters.',
               action: all.isEmpty
-                  ? FilledButton(onPressed: () => context.go('/supplier/inventory/new'), child: const Text('New listing'))
+                  ? FilledButton(onPressed: () => context.go('/supplier/inventory/new'), child: Text('New listing'))
                   : null,
             ),
           )
@@ -270,7 +270,7 @@ class _Dropdown<T> extends StatelessWidget {
         height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: IrxColors.surface,
           border: Border.all(color: IrxColors.line),
           borderRadius: BorderRadius.circular(IrxRadius.control),
         ),
@@ -288,7 +288,7 @@ class _HeaderRow extends StatelessWidget {
   const _HeaderRow();
 
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(children: [
           Expanded(flex: 5, child: MonoLabel('Listing')),
@@ -340,7 +340,7 @@ class _InventoryRow extends StatelessWidget {
         text: '${p.quantityAvailable}',
         style: TextStyle(fontWeight: FontWeight.w700, color: p.quantityAvailable <= 0 ? IrxColors.danger : IrxColors.ink),
       ),
-      TextSpan(text: ' / ${p.quantityReserved} / ${p.quantityTotal}', style: const TextStyle(color: IrxColors.slate)),
+      TextSpan(text: ' / ${p.quantityReserved} / ${p.quantityTotal}', style: TextStyle(color: IrxColors.slate)),
     ]));
     final menu = busy
         ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))

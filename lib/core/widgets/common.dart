@@ -36,7 +36,7 @@ class SurfaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: IrxColors.surface,
           borderRadius: BorderRadius.circular(IrxRadius.surface),
           border: Border.all(color: IrxColors.line),
         ),
@@ -45,23 +45,23 @@ class SurfaceCard extends StatelessWidget {
 }
 
 class MonoLabel extends StatelessWidget {
-  const MonoLabel(this.text, {super.key, this.color = IrxColors.slate, this.size = 12});
+  const MonoLabel(this.text, {super.key, this.color, this.size = 12});
   final String text;
-  final Color color;
+  final Color? color;
   final double size;
 
   @override
-  Widget build(BuildContext context) => Text(text.toUpperCase(), style: irxMono(size: size, color: color));
+  Widget build(BuildContext context) => Text(text.toUpperCase(), style: irxMono(size: size, color: color ?? IrxColors.slate));
 }
 
 class ReferenceText extends StatelessWidget {
-  const ReferenceText(this.reference, {super.key, this.size = 13, this.color = IrxColors.green});
+  const ReferenceText(this.reference, {super.key, this.size = 13, this.color});
   final String reference;
   final double size;
-  final Color color;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => SelectableText(reference, style: irxMono(size: size, color: color));
+  Widget build(BuildContext context) => SelectableText(reference, style: irxMono(size: size, color: color ?? IrxColors.green));
 }
 
 class KeyValueRow extends StatelessWidget {
@@ -123,6 +123,7 @@ class RequestStatusPill extends StatelessWidget {
   Widget build(BuildContext context) => switch (status) {
         RequestStatus.pending => Pill(status.label, fg: IrxColors.amber, bg: IrxColors.amberTint, icon: Icons.schedule),
         RequestStatus.accepted => Pill(status.label, fg: IrxColors.blue, bg: IrxColors.blueTint, icon: Icons.inventory_2_outlined),
+        RequestStatus.confirmed => Pill(status.label, fg: IrxColors.green, bg: IrxColors.greenTint, icon: Icons.verified_outlined),
         RequestStatus.completed => Pill(status.label, fg: IrxColors.green, bg: IrxColors.greenTint, icon: Icons.task_alt),
         RequestStatus.declined => Pill(status.label, fg: IrxColors.danger, bg: IrxColors.dangerTint, icon: Icons.block),
         RequestStatus.withdrawn => Pill(status.label, fg: IrxColors.slate, bg: IrxColors.paper, icon: Icons.undo),
@@ -186,7 +187,7 @@ class MessageView extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(color: IrxColors.greenTint, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: IrxColors.greenTint, shape: BoxShape.circle),
               child: Icon(icon, color: IrxColors.green),
             ),
             const SizedBox(height: IrxSpace.md),
@@ -319,6 +320,6 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       content: Text(message),
-      backgroundColor: error ? IrxColors.danger : IrxColors.ink,
+      backgroundColor: error ? IrxColors.danger : IrxColors.brandInk,
     ));
 }

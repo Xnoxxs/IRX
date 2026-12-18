@@ -44,7 +44,7 @@ void main() {
       'supplier_id': 's1',
       'quantity': 3,
       'pickup_date': '2026-12-18',
-      'status': 'accepted',
+      'status': 'confirmed',
       'part_name_snapshot': 'Bearing',
       'reference_snapshot': '6205-2RS',
       'brand_snapshot': 'SKF',
@@ -53,7 +53,8 @@ void main() {
       'subtotal': '37.50',
       'pickup_city_snapshot': 'Cornellà',
       'created_at': '2026-12-17T08:00:00Z',
-      'supplier_confirmed_at': '2026-12-18T09:00:00Z',
+      'paid_at': '2026-12-18T09:00:00Z',
+      'payment_reference': 'DEMO-00007-261218090000',
       'request_events': [
         {'event': 'accepted', 'actor_role': 'supplier', 'created_at': '2026-12-17T09:00:00Z'},
         {'event': 'created', 'actor_role': 'buyer', 'created_at': '2026-12-17T08:00:00Z'},
@@ -63,7 +64,11 @@ void main() {
     expect(r.pickupDate, DateTime(2026, 12, 18));
     expect(r.subtotal, 37.5);
     expect(r.status.isOpen, isTrue);
-    expect(r.anyConfirmation, isTrue);
+    expect(r.status, RequestStatus.confirmed);
+    expect(r.status.cancellable, isFalse);
+    expect(r.paidAt, isNotNull);
+    expect(r.paymentReference, startsWith('DEMO-'));
+    expect(RequestStatus.accepted.cancellable, isTrue);
     expect(r.events.first.event, 'created');
   });
 

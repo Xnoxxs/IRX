@@ -29,8 +29,8 @@ class AccountPage extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               CircleAvatar(
                 radius: 28,
-                backgroundColor: IrxColors.ink,
-                child: Text(p.initials, style: const TextStyle(color: IrxColors.mint, fontWeight: FontWeight.w700, fontSize: 18)),
+                backgroundColor: IrxColors.brandInk,
+                child: Text(p.initials, style: TextStyle(color: IrxColors.mint, fontWeight: FontWeight.w700, fontSize: 18)),
               ),
               const SizedBox(height: 12),
               Text(p.fullName, style: Theme.of(context).textTheme.titleLarge),
@@ -49,14 +49,14 @@ class AccountPage extends StatelessWidget {
           if (session.isSupplier)
             Container(
               padding: const EdgeInsets.all(IrxSpace.lg),
-              decoration: BoxDecoration(color: IrxColors.ink, borderRadius: BorderRadius.circular(IrxRadius.surface)),
+              decoration: BoxDecoration(color: IrxColors.brandInk, borderRadius: BorderRadius.circular(IrxRadius.surface)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(session.supplier!.businessName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16)),
                 const SizedBox(height: 6),
                 const Text('Manage inventory, incoming requests and exchanges.', style: TextStyle(color: Colors.white70)),
                 const SizedBox(height: IrxSpace.md),
                 FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: IrxColors.mint, foregroundColor: IrxColors.ink),
+                  style: FilledButton.styleFrom(backgroundColor: IrxColors.mint, foregroundColor: IrxColors.onMint),
                   onPressed: () => context.go('/supplier'),
                   child: const Text('Open supplier dashboard'),
                 ),
@@ -75,8 +75,8 @@ class AccountPage extends StatelessWidget {
               ),
               const Divider(),
               ListTile(
-                leading: const Icon(Icons.logout, color: IrxColors.danger),
-                title: const Text('Sign out', style: TextStyle(color: IrxColors.danger)),
+                leading: Icon(Icons.logout, color: IrxColors.danger),
+                title: Text('Sign out', style: TextStyle(color: IrxColors.danger)),
                 onTap: () async {
                   await session.signOut();
                   if (context.mounted) context.go('/');

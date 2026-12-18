@@ -187,7 +187,7 @@ class _Toolbar extends StatelessWidget {
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: IrxColors.surface,
           border: Border.all(color: IrxColors.line),
           borderRadius: BorderRadius.circular(IrxRadius.control),
         ),
@@ -211,7 +211,7 @@ class _Toolbar extends StatelessWidget {
       IconButton.outlined(
         tooltip: listView ? 'Show as cards' : 'Show as table',
         onPressed: onToggleView,
-        style: IconButton.styleFrom(side: const BorderSide(color: IrxColors.line), minimumSize: const Size(48, 48)),
+        style: IconButton.styleFrom(side: BorderSide(color: IrxColors.line), minimumSize: const Size(48, 48)),
         icon: Icon(listView ? Icons.grid_view : Icons.view_list),
       ),
     ];
@@ -425,7 +425,7 @@ class _Pager extends StatelessWidget {
           OutlinedButton(onPressed: current > 1 ? () => onPage(current - 1) : null, child: const Text('← Previous')),
           for (var i = 1; i <= count; i++)
             i == current
-                ? FilledButton(onPressed: null, style: FilledButton.styleFrom(disabledBackgroundColor: IrxColors.ink, disabledForegroundColor: Colors.white, minimumSize: const Size(44, 44)), child: Text('$i'))
+                ? FilledButton(onPressed: null, style: FilledButton.styleFrom(disabledBackgroundColor: IrxColors.brandInk, disabledForegroundColor: Colors.white, minimumSize: const Size(44, 44)), child: Text('$i'))
                 : OutlinedButton(onPressed: () => onPage(i), style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44)), child: Text('$i')),
           OutlinedButton(onPressed: current < count ? () => onPage(current + 1) : null, child: const Text('Next →')),
         ],
@@ -446,11 +446,11 @@ class _PartTable extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(children: [
-            const Expanded(flex: 5, child: MonoLabel('Part / reference')),
-            const Expanded(flex: 3, child: MonoLabel('Pickup')),
-            if (!compact) const Expanded(flex: 2, child: MonoLabel('Condition')),
-            const Expanded(flex: 2, child: MonoLabel('Available')),
-            const Expanded(flex: 2, child: Align(alignment: Alignment.centerRight, child: MonoLabel('Unit price'))),
+            Expanded(flex: 5, child: MonoLabel('Part / reference')),
+            Expanded(flex: 3, child: MonoLabel('Pickup')),
+            if (!compact) Expanded(flex: 2, child: MonoLabel('Condition')),
+            Expanded(flex: 2, child: MonoLabel('Available')),
+            Expanded(flex: 2, child: Align(alignment: Alignment.centerRight, child: MonoLabel('Unit price'))),
           ]),
         ),
         for (final p in parts) ...[

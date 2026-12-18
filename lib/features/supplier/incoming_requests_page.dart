@@ -109,14 +109,14 @@ class _IncomingRequestsPageState extends State<IncomingRequestsPage> {
           child: const Text('Decline'),
         ),
       ],
-      if (r.status == RequestStatus.accepted && r.supplierConfirmedAt == null)
+      if (r.status == RequestStatus.confirmed)
         FilledButton.icon(
           onPressed: () async {
             final ok = await confirmDialog(
               context,
               title: 'Confirm handover?',
               message: 'Confirm only after the buyer has collected ${r.quantity} × ${r.reference}. '
-                  'When both parties confirm, the units are deducted from stock and the exchange is completed.',
+                  'The units are then deducted from stock and the exchange is completed.',
               confirmLabel: 'Parts handed over',
             );
             if (ok) await _run(r, () => repo.confirmExchange(r.id), 'Handover confirmed.');
@@ -124,7 +124,7 @@ class _IncomingRequestsPageState extends State<IncomingRequestsPage> {
           icon: const Icon(Icons.handshake_outlined, size: 18),
           label: const Text('Confirm handover'),
         ),
-      if (r.status == RequestStatus.accepted && !r.anyConfirmation)
+      if (r.status == RequestStatus.accepted)
         OutlinedButton(
           style: OutlinedButton.styleFrom(foregroundColor: IrxColors.danger),
           onPressed: () async {
@@ -156,7 +156,7 @@ class _IncomingRequestsPageState extends State<IncomingRequestsPage> {
           actions: [OutlinedButton.icon(onPressed: _load, icon: const Icon(Icons.refresh, size: 18), label: const Text('Refresh'))],
         ),
         Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final s in [RequestStatus.pending, RequestStatus.accepted, RequestStatus.completed, RequestStatus.declined, RequestStatus.withdrawn, null])
+          for (final s in [RequestStatus.pending, RequestStatus.accepted, RequestStatus.confirmed, RequestStatus.completed, RequestStatus.declined, RequestStatus.withdrawn, null])
             ChoiceChip(
               label: Text('${s?.label ?? 'All'} (${s == null ? all.length : all.where((r) => r.status == s).length})'),
               selected: _filter == s,

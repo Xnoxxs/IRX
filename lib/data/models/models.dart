@@ -31,7 +31,8 @@ enum ListingStatus {
 
 enum RequestStatus {
   pending('pending', 'Pending supplier'),
-  accepted('accepted', 'Accepted · reserved'),
+  accepted('accepted', 'Approved · awaiting payment'),
+  confirmed('confirmed', 'Confirmed · paid'),
   declined('declined', 'Declined'),
   withdrawn('withdrawn', 'Withdrawn'),
   completed('completed', 'Exchange completed');
@@ -40,7 +41,10 @@ enum RequestStatus {
   final String value;
   final String label;
 
-  bool get isOpen => this == pending || this == accepted;
+  bool get isOpen => this == pending || this == accepted || this == confirmed;
+
+  /// Withdraw (buyer) and decline (supplier) are allowed only before payment.
+  bool get cancellable => this == pending || this == accepted;
   static RequestStatus from(String v) => values.firstWhere((c) => c.value == v, orElse: () => pending);
 }
 
@@ -249,12 +253,13 @@ class RequestEvent {
 
   String get label => switch (event) {
         'created' => 'Request sent by buyer',
-        'accepted' => 'Accepted by supplier · units reserved',
+        'accepted' => 'Approved by supplier · units reserved',
+        'paid' => 'Paid by buyer (demo) · request confirmed',
         'declined' => 'Declined by supplier',
         'withdrawn' => 'Withdrawn by buyer',
         'buyer_confirmed' => 'Buyer confirmed handover',
         'supplier_confirmed' => 'Supplier confirmed handover',
-        'completed' => 'Exchange completed (both parties confirmed)',
+        'completed' => 'Exchange completed · stock deducted',
         _ => event,
       };
 }
@@ -282,6 +287,8 @@ class AvailabilityRequest {
     this.respondedAt,
     this.buyerConfirmedAt,
     this.supplierConfirmedAt,
+    this.paidAt,
+    this.paymentReference,
     this.completedAt,
     this.withdrawnAt,
     this.buyer,
@@ -311,6 +318,8 @@ class AvailabilityRequest {
   final DateTime? respondedAt;
   final DateTime? buyerConfirmedAt;
   final DateTime? supplierConfirmedAt;
+  final DateTime? paidAt;
+  final String? paymentReference;
   final DateTime? completedAt;
   final DateTime? withdrawnAt;
   final UserProfile? buyer;
@@ -319,7 +328,6 @@ class AvailabilityRequest {
   final List<RequestEvent> events;
 
   String get displayNumber => 'IRX-${number.toString().padLeft(5, '0')}';
-  bool get anyConfirmation => buyerConfirmedAt != null || supplierConfirmedAt != null;
 
   static const buyerSelect =
       '*, part:parts(illustration), supplier:suppliers(business_name), request_events(event, actor_role, note, created_at)';
@@ -359,6 +367,8 @@ class AvailabilityRequest {
       respondedAt: _ts(j['responded_at']),
       buyerConfirmedAt: _ts(j['buyer_confirmed_at']),
       supplierConfirmedAt: _ts(j['supplier_confirmed_at']),
+      paidAt: _ts(j['paid_at']),
+      paymentReference: j['payment_reference'] as String?,
       completedAt: _ts(j['completed_at']),
       withdrawnAt: _ts(j['withdrawn_at']),
       buyer: j['buyer'] == null ? null : UserProfile.fromJson(j['buyer'] as Map<String, dynamic>),
@@ -380,6 +390,7 @@ class SupplierStats {
   int get outOfStock => _i('out_of_stock');
   int get pendingRequests => _i('pending_requests');
   int get acceptedRequests => _i('accepted_requests');
+  int get confirmedRequests => _i('confirmed_requests');
   int get completedExchanges => _i('completed_exchanges');
   int get completedThisMonth => _i('completed_this_month');
   double get inventoryValue => _num(raw['inventory_value']);

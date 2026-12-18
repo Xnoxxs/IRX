@@ -57,17 +57,25 @@ do $$ begin update public.parts set quantity_reserved = 0 where reference = '620
 do $$ begin update public.parts set quantity_total = 2 where reference = '6205-2RS'; raise exception 'FAIL'; exception when check_violation then raise notice 'ok total cannot drop below reserved'; end $$;
 select 'decline eve' t, status from public.respond_to_availability_request(
   (select r.id from public.availability_requests r join public.users u on u.id = r.buyer_id where u.email like 'eve%'), false, 'Insufficient stock');
-select 'supplier confirms' t, status from public.confirm_exchange((select r.id from public.availability_requests r where r.status='accepted'));
+do $$ begin perform public.confirm_exchange((select r.id from public.availability_requests r where r.status='accepted')); raise exception 'FAIL'; exception when others then if sqlerrm like 'IRX_INVALID_TRANSITION%' then raise notice 'ok handover blocked before payment'; else raise; end if; end $$;
 select 'stats' t, public.supplier_dashboard_stats();
 with x as (insert into public.parts (supplier_id, category_id, name, brand, reference, condition, quantity_total, unit_price, pickup_city, status)
   values (public.current_supplier_id(), 1, 'Test bearing', 'SKF', 'TEST-1', 'new', 2, 5, 'Sabadell', 'draft') returning status) select 'new listing' t, status from x;
 do $$ begin perform 1 from public.parts; delete from public.parts where reference = 'TEST-1'; if found then raise exception 'FAIL delete'; end if; exception when insufficient_privilege then raise notice 'ok cannot delete parts'; end $$;
 reset role;
 
--- Buyer confirms -> completed, stock decremented
+-- Buyer pays (demo) -> confirmed; buyer cannot confirm handover; supplier confirms -> completed
 select pg_temp.as_user('jordi.ferrer@demo-irx.test');
 set role authenticated;
-select 'buyer confirms' t, status, completed_at is not null from public.confirm_exchange((select id from public.availability_requests where status='accepted'));
+select 'buyer pays (demo)' t, status, payment_reference like 'DEMO-%' from public.pay_for_request((select id from public.availability_requests where status='accepted'));
+do $$ begin perform public.confirm_exchange((select id from public.availability_requests where status='confirmed')); raise exception 'FAIL'; exception when others then if sqlerrm like 'IRX_FORBIDDEN%' then raise notice 'ok buyer cannot confirm handover'; else raise; end if; end $$;
+reset role;
+select pg_temp.as_user('marta.puig@demo-irx.test');
+set role authenticated;
+select 'supplier confirms handover' t, status, completed_at is not null from public.confirm_exchange((select id from public.availability_requests where status='confirmed'));
+reset role;
+select pg_temp.as_user('jordi.ferrer@demo-irx.test');
+set role authenticated;
 select 'after completion' t, quantity_total, quantity_reserved from public.parts where reference = '6205-2RS';
 select 'buyer cannot see draft' t, count(*) from public.parts where status = 'draft';
 select 'events' t, string_agg(event, ',' order by id) from public.request_events;

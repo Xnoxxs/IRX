@@ -102,7 +102,7 @@ class _HeroState extends State<_Hero> {
     final t = Theme.of(context).textTheme;
     final h = w < IrxBreakpoints.mobile ? IrxSpace.md : (w < IrxBreakpoints.tablet ? IrxSpace.lg : IrxSpace.gutter);
     return Container(
-      color: IrxColors.ink,
+      color: IrxColors.brandInk,
       child: Align(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: IrxSpace.maxWidth + h * 2),
@@ -112,7 +112,7 @@ class _HeroState extends State<_Hero> {
               Expanded(
                 flex: 7,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const MonoLabel('Surplus industrial spare parts · Catalonia', color: IrxColors.mint),
+                  MonoLabel('Surplus industrial spare parts · Catalonia', color: IrxColors.mint),
                   const SizedBox(height: IrxSpace.md),
                   Text(
                     'Find the exact part in stock nearby — before you order new.',
@@ -128,11 +128,11 @@ class _HeroState extends State<_Hero> {
                   const SizedBox(height: IrxSpace.sm),
                   Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     const Text('Try:', style: TextStyle(color: Colors.white60, fontSize: 13)),
-                    for (final ex in const ['6205-2RS', 'HTD 5M-450', 'contactor 24 V', 'Festo', 'DN25'])
+                    for (final ex in const ['6205-2RS', 'HTD 5M-450', 'LC1D18BD', 'Festo', 'DN25'])
                       ActionChip(
                         label: Text(ex, style: irxMono(size: 12, color: Colors.white)),
-                        backgroundColor: IrxColors.inkSoft,
-                        side: const BorderSide(color: Color(0xFF2C3D48)),
+                        backgroundColor: IrxColors.brandInkSoft,
+                        side: BorderSide(color: IrxColors.brandInkSoft),
                         onPressed: () => _search(ex),
                       ),
                   ]),
@@ -168,10 +168,10 @@ class _SearchBox extends StatelessWidget {
     final narrow = MediaQuery.sizeOf(context).width < IrxBreakpoints.mobile;
     return Container(
       padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(IrxRadius.surface)),
+      decoration: BoxDecoration(color: IrxColors.surface, borderRadius: BorderRadius.circular(IrxRadius.surface)),
       child: Row(children: [
         const SizedBox(width: 10),
-        const Icon(Icons.search, color: IrxColors.slate),
+        Icon(Icons.search, color: IrxColors.slate),
         const SizedBox(width: 8),
         Expanded(
           child: TextField(
@@ -215,7 +215,7 @@ class _HeroArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget tile(String kind, String ref) => Container(
-          decoration: BoxDecoration(color: IrxColors.inkSoft, borderRadius: BorderRadius.circular(IrxRadius.surface)),
+          decoration: BoxDecoration(color: IrxColors.brandInkSoft, borderRadius: BorderRadius.circular(IrxRadius.surface)),
           padding: const EdgeInsets.all(10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(child: PartIllustration(kind: kind)),
@@ -278,7 +278,7 @@ class _Sections extends StatelessWidget {
               child: Column(children: [
                 for (final l in data.locations)
                   ListTile(
-                    leading: const Icon(Icons.place_outlined, color: IrxColors.green),
+                    leading: Icon(Icons.place_outlined, color: IrxColors.green),
                     title: Text(l.city, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text('${formatDistance(l.km)} · ${l.count} listings'),
                     trailing: const Icon(Icons.chevron_right),
@@ -317,8 +317,8 @@ class _Sections extends StatelessWidget {
               'Search by manufacturer code. IRX shows only what suppliers list — it never suggests "equivalent" parts.'),
           step('2', 'Request availability',
               'Send quantity and preferred pickup date. A request is not a purchase and does not reserve stock until the supplier accepts.'),
-          step('3', 'Collect and confirm',
-              'After pickup, buyer and supplier both confirm the handover. Only then is the exchange counted as completed.'),
+          step('3', 'Pay, collect, done',
+              'Once the supplier approves, you pay (simulated in this demo) and the request is confirmed. After pickup the supplier confirms the handover and the exchange is completed.'),
         ]);
       }),
     ]);
@@ -356,10 +356,10 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: Colors.white,
+        color: IrxColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(IrxRadius.surface),
-          side: const BorderSide(color: IrxColors.line),
+          side: BorderSide(color: IrxColors.line),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

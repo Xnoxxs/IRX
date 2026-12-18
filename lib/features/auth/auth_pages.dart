@@ -27,7 +27,7 @@ class _AuthLayout extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 440),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (!wide) ...[
-              Align(alignment: Alignment.centerLeft, child: InkWell(onTap: () => context.go('/'), child: const IrxLogo(color: IrxColors.ink))),
+              Align(alignment: Alignment.centerLeft, child: InkWell(onTap: () => context.go('/'), child: IrxLogo(color: IrxColors.ink))),
               const SizedBox(height: IrxSpace.xl),
             ],
             Text(title, style: t.headlineMedium),
@@ -45,7 +45,7 @@ class _AuthLayout extends StatelessWidget {
               Expanded(
                 flex: 5,
                 child: Container(
-                  color: IrxColors.ink,
+                  color: IrxColors.brandInk,
                   padding: const EdgeInsets.all(IrxSpace.xxl),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     InkWell(onTap: () => context.go('/'), child: const IrxLogo()),
@@ -61,7 +61,7 @@ class _AuthLayout extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Row(children: [
-                          const Icon(Icons.arrow_forward, color: IrxColors.mint, size: 18),
+                          Icon(Icons.arrow_forward, color: IrxColors.mint, size: 18),
                           const SizedBox(width: 10),
                           Expanded(child: Text(line, style: const TextStyle(color: Colors.white70, fontSize: 15))),
                         ]),
@@ -117,7 +117,7 @@ class _LoginPageState extends State<LoginPage> {
     });
     try {
       await context.services.session.signIn(_email.text, _password.text);
-      // Router redirect sends the user back to `from` once the session loads.
+      // Router redirect sends the user to the home page once the session loads.
     } catch (e) {
       setState(() => _error = describeError(e));
     } finally {
@@ -129,7 +129,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return _AuthLayout(
       title: 'Sign in',
-      subtitle: widget.from != null ? 'Sign in to continue. You will return to where you were.' : 'Welcome back to IRX.',
+      subtitle: widget.from != null ? 'Sign in to continue.' : 'Welcome back to IRX.',
       child: Form(
         key: _form,
         child: AutofillGroup(
@@ -166,7 +166,7 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: IrxSpace.xs),
             FilledButton(
               onPressed: _busy ? null : _submit,
-              child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Sign in'),
+              child: _busy ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: IrxColors.onGreen)) : const Text('Sign in'),
             ),
             const SizedBox(height: IrxSpace.lg),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -297,7 +297,7 @@ class _RegisterPageState extends State<RegisterPage> {
             const SizedBox(height: IrxSpace.sm),
             FilledButton(
               onPressed: _busy ? null : _submit,
-              child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('Create account'),
+              child: _busy ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: IrxColors.onGreen)) : const Text('Create account'),
             ),
             const SizedBox(height: IrxSpace.md),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [

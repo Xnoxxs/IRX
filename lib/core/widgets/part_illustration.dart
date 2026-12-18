@@ -49,7 +49,7 @@ class _PartPainter extends CustomPainter {
   static const steelDark = Color(0xFF4A5A64);
   static const steelLight = Color(0xFFD5DEE2);
   static const rubber = Color(0xFF26323A);
-  static const accent = IrxColors.green;
+  static Color get accent => IrxColors.green;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -105,7 +105,7 @@ class _PartPainter extends CustomPainter {
     ..strokeWidth = w;
 
   Paint _metal(Rect r) => Paint()
-    ..shader = const LinearGradient(
+    ..shader = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [steelLight, steel, steelDark],
